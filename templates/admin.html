@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administration — Trombinoscope</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">Trombinoscope <span>Administration</span></a>
+        <div class="header-actions">
+            <a class="back-link" href="{{ url_for('index') }}">Voir le site</a>
+            <form action="{{ url_for('admin_logout') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="text-button" type="submit">Déconnexion</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="page-container">
+        <section class="page-intro">
+            <p class="eyebrow">Espace réservé</p>
+            <h1>Administration</h1>
+            <p>Crée des classes ou modifie leur nom. Les élèves se gèrent depuis chaque classe.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messages" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="message message-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="management-panel admin-create-panel">
+            <div class="panel-copy">
+                <h2>Ajouter une classe</h2>
+                <p>Une nouvelle classe commence sans élèves.</p>
+            </div>
+            <form class="inline-form" action="{{ url_for('add_class') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label class="visually-hidden" for="class-name">Nom de la classe</label>
+                <input id="class-name" name="name" type="text" maxlength="60" placeholder="Ex. Classe 2" required>
+                <button class="button button-primary" type="submit">Créer</button>
+            </form>
+        </section>
+
+        <section class="admin-classes">
+            <h2>Classes existantes</h2>
+            {% for school_class in classes %}
+                <article class="admin-class-card">
+                    <div class="admin-class-heading">
+                        <div>
+                            <h3>{{ school_class["name"] }}</h3>
+                            <p>{{ school_class["people_count"] }} élève{% if school_class["people_count"] != 1 %}s{% endif %}</p>
+                        </div>
+                        <a class="back-link" href="{{ url_for('class_detail', class_id=school_class['id']) }}">Ouvrir la classe →</a>
+                    </div>
+                    <form class="rename-form" action="{{ url_for('rename_class', class_id=school_class['id']) }}" method="post">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <label for="class-{{ school_class['id'] }}">Modifier le nom</label>
+                        <div class="inline-form">
+                            <input id="class-{{ school_class['id'] }}" name="name" type="text" maxlength="60" value="{{ school_class['name'] }}" required>
+                            <button class="button button-secondary" type="submit">Enregistrer</button>
+                        </div>
+                    </form>
+                    <form class="class-delete" action="{{ url_for('delete_class', class_id=school_class['id']) }}" method="post" onsubmit="return confirm('Supprimer cette classe et toutes ses fiches élèves ? Cette action est définitive.')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="delete-button" type="submit">Supprimer cette classe et ses élèves</button>
+                    </form>
+                </article>
+            {% else %}
+                <p class="empty-state">Aucune classe pour le moment.</p>
+            {% endfor %}
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,31 @@
+[project]
+name = "trombi-app"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Neivho", email = "alexis.faria2006@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "flask>=3.1.3",
+    "opencv-python-headless<5",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "pillow>=13.0.0",
+    "pyqt6>=6.12.1",
+    "python-docx>=1.2.0",
+]
+
+[project.scripts]
+trombi-app = "trombi_app:main"
+
+[build-system]
+requires = ["uv_build>=0.13.6,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "nuitka>=4.4.1",
+    "pytest>=9.2.0",
+]

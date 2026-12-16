@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trombinoscopes de la classe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">Trombinoscope <span>Annuaire des classes</span></a>
+        <div class="header-actions">
+            <span class="header-count">{{ classes|length }} classe{% if classes|length != 1 %}s{% endif %}</span>
+            {% if is_admin %}
+                <a class="back-link" href="{{ url_for('admin_dashboard') }}">Administration</a>
+            {% elif admin_password_set %}
+                <a class="back-link" href="{{ url_for('admin_login') }}">Administration</a>
+            {% else %}
+                <a class="back-link" href="{{ url_for('admin_setup') }}">Configurer l’administration</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="page-container">
+        <section class="page-intro">
+            <p class="eyebrow">Bienvenue</p>
+            <h1>Choisir une classe</h1>
+            <p>Ouvre un trombinoscope pour consulter les élèves de sa classe.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messages" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="message message-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="management-panel">
+            <div class="panel-copy">
+                <h2>Mes trombinoscopes</h2>
+                <p>Choisis une classe pour consulter ses élèves.</p>
+            </div>
+            {% if is_admin %}
+                <a class="button button-primary" href="{{ url_for('admin_dashboard') }}">Gérer les classes</a>
+            {% endif %}
+        </section>
+
+        <section class="directory-section" aria-label="Liste des classes">
+            <div class="class-grid">
+                {% for school_class in classes %}
+                    <article class="class-card">
+                        <a class="class-card-link" href="{{ url_for('class_detail', class_id=school_class['id']) }}">
+                            <span class="class-number" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+                            <span class="class-card-content">
+                                <strong>{{ school_class["name"] }}</strong>
+                                <span>{{ school_class["people_count"] }} élève{% if school_class["people_count"] != 1 %}s{% endif %}</span>
+                            </span>
+                            <span class="class-arrow" aria-hidden="true">→</span>
+                        </a>
+                        {% if is_admin %}
+                            <form class="class-delete" action="{{ url_for('delete_class', class_id=school_class['id']) }}" method="post" onsubmit="return confirm('Supprimer cette classe et toutes ses fiches élèves ? Cette action est définitive.')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                <button class="delete-button" type="submit">Supprimer cette classe</button>
+                            </form>
+                        {% endif %}
+                    </article>
+                {% else %}
+                    <p class="empty-state">Aucun trombinoscope. Crée une classe pour commencer.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Trombinoscope de la classe</p>
+    </footer>
+</body>
+</html>

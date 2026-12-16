@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Une erreur s’est produite</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="error-page">
+        <p class="eyebrow">Oups</p>
+        <h1>Impossible de continuer.</h1>
+        <p>{{ message }}</p>
+        <a class="button button-primary" href="{{ url_for('index') }}">Retour à l’annuaire</a>
+    </main>
+</body>
+</html>

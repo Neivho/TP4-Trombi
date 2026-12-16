@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ school_class["name"] }} — Trombinoscope</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">Trombinoscope <span>Annuaire des classes</span></a>
+        <div class="header-actions">
+            <a class="back-link" href="{{ url_for('index') }}">← Toutes les classes</a>
+            {% if is_admin %}
+                <a class="back-link" href="{{ url_for('admin_dashboard') }}">Administration</a>
+            {% elif admin_password_set %}
+                <a class="back-link" href="{{ url_for('admin_login') }}">Administration</a>
+            {% else %}
+                <a class="back-link" href="{{ url_for('admin_setup') }}">Administration</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="page-container">
+        <section class="page-intro">
+            <p class="eyebrow">Trombinoscope</p>
+            <h1>{{ school_class["name"] }}</h1>
+            <p>{{ people|length }} élève{% if people|length != 1 %}s{% endif %} dans cette classe. Clique sur un élève pour ouvrir sa fiche.</p>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messages" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="message message-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if is_admin %}
+            <section class="management-panel">
+                <div class="panel-copy">
+                    <h2>Gestion des élèves</h2>
+                    <p>Les modifications sont visibles après connexion administrateur.</p>
+                </div>
+                <details class="add-details">
+                    <summary class="button button-primary">Ajouter un élève</summary>
+                    <form class="person-form add-form" action="{{ url_for('add_person') }}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="class_id" value="{{ school_class['id'] }}">
+                        <div class="form-row">
+                            <div>
+                                <label for="new-first-name">Prénom</label>
+                                <input id="new-first-name" name="first_name" type="text" maxlength="60" autocomplete="given-name">
+                            </div>
+                            <div>
+                                <label for="new-last-name">Nom</label>
+                                <input id="new-last-name" name="last_name" type="text" maxlength="60" autocomplete="family-name">
+                            </div>
+                        </div>
+                        <label for="new-phone">Téléphone <span>(facultatif)</span></label>
+                        <input id="new-phone" name="phone" type="tel" maxlength="30" autocomplete="tel">
+                        <label for="new-email">Adresse e-mail <span>(facultative)</span></label>
+                        <input id="new-email" name="email" type="email" maxlength="254" autocomplete="email">
+                        <label for="new-photo">Photo <span>(facultative)</span></label>
+                        <input id="new-photo" name="photo" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                        <p class="form-help">JPG ou PNG, 5 Mo maximum. Prénom et nom : au moins un des deux.</p>
+                        <button class="button button-primary" type="submit">Ajouter à la classe</button>
+                    </form>
+                </details>
+            </section>
+        {% endif %}
+
+        <section class="directory-section" aria-label="Élèves de la classe">
+            <div class="directory-heading">
+                <h2>Les élèves de {{ school_class["name"] }}</h2>
+                <label class="search-field">
+                    <span class="visually-hidden">Rechercher un élève</span>
+                    <span class="search-icon" aria-hidden="true"></span>
+                    <input id="people-search" type="search" placeholder="Rechercher un nom…" autocomplete="off">
+                </label>
+            </div>
+
+            <div class="people-grid">
+                {% for person in people %}
+                    <article class="person-card" data-search="{{ person['name']|lower }}">
+                        <a class="person-card-link" href="{{ url_for('person_detail', class_id=school_class['id'], person_id=person['id']) }}">
+                            <div class="portrait">
+                                {% if person["photo"] %}
+                                    <img src="{{ url_for('static', filename=person['photo']) }}" alt="Portrait de {{ person['name'] }}" loading="lazy">
+                                {% else %}
+                                    <div class="portrait-placeholder" aria-hidden="true">{{ person["name"][0]|upper }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="person-content">
+                                <h3>{{ person["name"] }}</h3>
+                                <span class="profile-link">Voir la fiche <span aria-hidden="true">→</span></span>
+                            </div>
+                        </a>
+                    </article>
+                {% else %}
+                    <p class="empty-state">Cette classe est vide. Ajoute le premier élève avec le bouton ci-dessus.</p>
+                {% endfor %}
+            </div>
+            <p class="empty-search" id="empty-search" hidden>Aucun élève ne correspond à ta recherche.</p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Trombinoscope de la classe</p>
+    </footer>
+</body>
+</html>

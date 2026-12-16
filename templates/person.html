@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f8">
+    <title>Fiche de {{ person["name"] }} — Trombinoscope</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">Trombinoscope <span>Annuaire de la classe</span></a>
+        <div class="header-actions">
+            <a class="back-link" href="{{ url_for('class_detail', class_id=school_class['id']) }}">← {{ school_class["name"] }}</a>
+            {% if is_admin %}
+                <a class="back-link" href="{{ url_for('admin_dashboard') }}">Administration</a>
+            {% elif admin_password_set %}
+                <a class="back-link" href="{{ url_for('admin_login') }}">Administration</a>
+            {% else %}
+                <a class="back-link" href="{{ url_for('admin_setup') }}">Administration</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="page-container profile-page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="messages" role="status" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="message message-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <article class="profile-card">
+            <div class="profile-portrait">
+                {% if person["photo"] %}
+                    <img src="{{ url_for('static', filename=person['photo']) }}" alt="Portrait de {{ person['name'] }}">
+                {% else %}
+                    <div class="portrait-placeholder" aria-hidden="true">{{ person["name"][0]|upper }}</div>
+                {% endif %}
+            </div>
+            <div class="profile-heading">
+                <p class="eyebrow">Fiche élève</p>
+                <h1>{{ person["name"] }}</h1>
+                <p>Informations de contact</p>
+            </div>
+        </article>
+
+        <section class="information-panel" aria-labelledby="information-title">
+            <div class="information-heading">
+                <div>
+                    <p class="eyebrow">Coordonnées</p>
+                    <h2 id="information-title">Informations personnelles</h2>
+                </div>
+                {% if is_admin %}
+                    <details class="edit-profile">
+                        <summary class="button button-secondary">Modifier la fiche</summary>
+                        <form class="person-form edit-form" action="{{ url_for('edit_person', class_id=school_class['id'], person_id=person['id']) }}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div class="form-row">
+                            <div>
+                                <label for="first-name">Prénom</label>
+                                <input id="first-name" name="first_name" type="text" maxlength="60" value="{{ person['first_name'] }}" autocomplete="given-name">
+                            </div>
+                            <div>
+                                <label for="last-name">Nom</label>
+                                <input id="last-name" name="last_name" type="text" maxlength="60" value="{{ person['last_name'] }}" autocomplete="family-name">
+                            </div>
+                        </div>
+                        <label for="phone">Téléphone</label>
+                        <input id="phone" name="phone" type="tel" maxlength="30" value="{{ person['phone'] }}" autocomplete="tel">
+                        <label for="email">Adresse e-mail</label>
+                        <input id="email" name="email" type="email" maxlength="254" value="{{ person['email'] }}" autocomplete="email">
+                        <label for="photo">Photo <span>(facultative)</span></label>
+                        <input id="photo" name="photo" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+                        <p class="form-help">Laisse les champs vides si tu ne souhaites pas renseigner ces informations. JPG ou PNG, 5 Mo maximum.</p>
+                            <button class="button button-primary" type="submit">Enregistrer les modifications</button>
+                        </form>
+                    </details>
+                {% endif %}
+            </div>
+
+            {% if person["first_name"] or person["last_name"] or person["phone"] or person["email"] %}
+                <dl class="information-list">
+                    {% if person["first_name"] %}
+                        <div><dt>Prénom</dt><dd>{{ person["first_name"] }}</dd></div>
+                    {% endif %}
+                    {% if person["last_name"] %}
+                        <div><dt>Nom</dt><dd>{{ person["last_name"] }}</dd></div>
+                    {% endif %}
+                    {% if person["phone"] %}
+                        <div><dt>Téléphone</dt><dd>{{ person["phone"] }}</dd></div>
+                    {% endif %}
+                    {% if person["email"] %}
+                        <div><dt>Adresse e-mail</dt><dd><a href="mailto:{{ person['email'] }}">{{ person["email"] }}</a></dd></div>
+                    {% endif %}
+                </dl>
+            {% else %}
+                <p class="no-information">Aucune coordonnée n’a été renseignée pour le moment.</p>
+            {% endif %}
+        </section>
+
+        {% if is_admin %}
+            <form class="profile-delete" action="{{ url_for('delete_person', class_id=school_class['id'], person_id=person['id']) }}" method="post" onsubmit="return confirm('Supprimer cette fiche ?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="delete-button" type="submit">Supprimer cette fiche</button>
+            </form>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer">
+        <p>Trombinoscope de la classe</p>
+    </footer>
+</body>
+</html>

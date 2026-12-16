@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*.secrets
+secrets.json
+credentials.json
+
+# Local data and uploaded photos
+/instance/
+/static/uploads/
+/static/images/*.jpg
+/static/images/*.jpeg
+/static/images/*.png
+
+# Build output
+/dist/
+*.build/
+*.dist/
+nuitka-crash-report*.xml
+
+# Other generated files
+*.log
+*.sqlite
+*.sqlite3
+.coverage
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configurer l’administration</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{{ url_for('index') }}">Trombinoscope <span>Annuaire des classes</span></a>
+        <a class="back-link" href="{{ url_for('index') }}">← Accueil</a>
+    </header>
+
+    <main class="page-container auth-page">
+        <section class="auth-card">
+            <p class="eyebrow">Première configuration</p>
+            <h1>Créer le mot de passe admin</h1>
+            <p>Les visiteurs pourront consulter les classes. Seul l’administrateur pourra modifier les fiches.</p>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <p class="message message-{{ category }}" role="alert">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <form class="person-form" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label for="password">Mot de passe</label>
+                <input id="password" name="password" type="password" minlength="10" autocomplete="new-password" required>
+                <label for="confirmation">Confirmer le mot de passe</label>
+                <input id="confirmation" name="confirmation" type="password" minlength="10" autocomplete="new-password" required>
+                <p class="form-help">Choisis au moins 10 caractères et garde ce mot de passe en lieu sûr.</p>
+                <button class="button button-primary" type="submit">Créer l’accès administrateur</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
